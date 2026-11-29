@@ -140,8 +140,9 @@
             });
           } else if (items.length === 1) {
             const item = items[0];
-            const number = [...itemByNumber.entries()].find(([, value]) => value === item)?.[0];
-            if (!addSolution(number, html, paragraph.className)) leftoverParagraphs.push(paragraph.outerHTML);
+            const list = solutionsByItem.get(item) || [];
+            list.push({ html, paragraphClass: paragraph.className });
+            solutionsByItem.set(item, list);
           } else {
             leftoverParagraphs.push(paragraph.outerHTML);
           }
