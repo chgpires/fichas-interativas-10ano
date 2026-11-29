@@ -36,3 +36,5 @@
 .part-content{display:contents}
 .part-heading{grid-column:1/-1}
 .part-content>.answer-list,.part-content>.text-answer,.part-content>.part-feedback{grid-column:1}
+
+.part-response{grid-column:1;min-width:0}
