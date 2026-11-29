@@ -77,7 +77,7 @@
     const stylesheet = document.querySelector('link[rel="stylesheet"]');
     if (stylesheet) {
       const url = new URL(stylesheet.href);
-      url.searchParams.set('v', '20261129-4');
+      url.searchParams.set('v', '20261129-5');
       stylesheet.href = url.href;
     }
 
@@ -135,7 +135,7 @@
           if (matches.length) {
             matches.forEach((match, index) => {
               const end = matches[index + 1]?.index ?? html.length;
-              const segment = html.slice(match.index, end).trim();
+              const segment = html.slice(match.index, end).replace(/^;\\s*/, '').trim();
               if (!addSolution(match[1], segment)) leftoverParagraphs.push('<p>' + segment + '</p>');
             });
           } else if (items.length === 1) {
