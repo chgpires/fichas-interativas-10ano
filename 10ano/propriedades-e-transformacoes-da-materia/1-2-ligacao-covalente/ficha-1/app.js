@@ -27,8 +27,10 @@ document.querySelectorAll('.group').forEach((group,index)=>{
   const q=groups[index][itemIndex];
   const content=document.createElement('div');content.className='question-content';
   const legend=item.querySelector(':scope > legend');
-  [...item.children].forEach(child=>{if(child!==legend)content.append(child)});
+  const prompt=item.querySelector(':scope > p:first-child');
+  [...item.children].forEach(child=>{if(child!==legend&&child!==prompt)content.append(child)});
   if(legend)item.append(legend);
+  if(prompt){prompt.classList.add('question-prompt');item.append(prompt)}
   item.append(content);
   const solution=document.createElement('div');solution.className='item-solution';solution.hidden=true;solution.innerHTML=line(q);item.append(solution);
  });

@@ -15,4 +15,5 @@
 @media(max-width:760px){fieldset.question{display:flex;flex-direction:column;gap:0}fieldset.question legend,fieldset.question .question-content,fieldset.question .item-solution{flex:0 0 auto;width:100%;min-width:0}fieldset.question .item-solution{margin-top:10px}}
 @media(min-width:761px){.group:not(.solutions-open) .question{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:761px){.question{display:flex;flex-wrap:wrap;column-gap:20px;align-items:flex-start}.question legend{flex:0 0 100%}.question .question-content{flex:1 1 55%;min-width:0}.question .item-solution{flex:1 1 30%;min-width:250px;grid-column:auto;grid-row:auto}}
+@media(min-width:761px){.question .question-prompt{flex:0 0 100%;font-weight:650;margin:0 0 9px}}
 
