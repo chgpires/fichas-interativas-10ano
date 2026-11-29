@@ -32,3 +32,7 @@
 .part-solution{min-width:0;padding:11px 13px;background:#eff7f5;border-left:3px solid var(--teal);border-radius:0 8px 8px 0;color:#19465a;font-size:.92rem;line-height:1.58}
 .part-solution strong{color:var(--teal-dark)}
 @media(max-width:650px){.part:has(.part-solution:not(.hidden)){grid-template-columns:minmax(0,1fr)}}
+
+.part-content{display:contents}
+.part-heading{grid-column:1/-1}
+.part-content>.answer-list,.part-content>.text-answer,.part-content>.part-feedback{grid-column:1}
