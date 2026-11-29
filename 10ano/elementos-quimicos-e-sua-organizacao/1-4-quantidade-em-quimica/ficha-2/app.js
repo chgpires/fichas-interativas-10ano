@@ -77,7 +77,7 @@
     const stylesheet = document.querySelector('link[rel="stylesheet"]');
     if (stylesheet) {
       const url = new URL(stylesheet.href);
-      url.searchParams.set('v', '20261129-3');
+      url.searchParams.set('v', '20261129-4');
       stylesheet.href = url.href;
     }
 
