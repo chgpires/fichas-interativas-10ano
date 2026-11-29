@@ -4,6 +4,7 @@
 .question legend{grid-column:1/-1}
 .question-content{grid-column:1;min-width:0}
 .question-content>p:first-child{font-weight:650;margin-bottom:9px}
+.question:not(fieldset) .item-solution{grid-row:1}
 .item-solution{grid-column:2;grid-row:2;padding:10px 13px;border-left:3px solid var(--teal);border-radius:4px;background:#f0f8f7;font-size:.94rem}
 .item-solution[hidden]{display:none}
 .item-solution .solution-line{margin:0;padding:0;border:0}
