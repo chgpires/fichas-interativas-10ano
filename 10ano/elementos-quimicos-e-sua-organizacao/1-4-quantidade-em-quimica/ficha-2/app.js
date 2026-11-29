@@ -170,7 +170,7 @@
         solution.className = 'item-solution';
         solution.hidden = true;
         solution.setAttribute('aria-label', 'Resolução de ' + prompt.textContent.trim());
-        solution.innerHTML = paragraphs.map(part => '<p' + (part.paragraphClass ? ' class="' + part.paragraphClass + '"' : '') + '>' + part.html.replace(/\.(?=\s*(?:<\/[^>]+>\s*)*$)/, '')) + '</p>').join('');
+        solution.innerHTML = paragraphs.map(part => '<p' + (part.paragraphClass ? ' class="' + part.paragraphClass + '"' : '') + '>' + part.html.replace(/\.(?=\s*(?:<\/[^>]+>\s*)*$)/, '') + '</p>').join('');
         row.append(solution);
         item.replaceWith(row);
       });
