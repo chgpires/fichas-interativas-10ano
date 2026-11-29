@@ -77,7 +77,7 @@
     const stylesheet = document.querySelector('link[rel="stylesheet"]');
     if (stylesheet) {
       const url = new URL(stylesheet.href);
-      url.searchParams.set('v', '20261129-7');
+      url.searchParams.set('v', '20261129-8');
       stylesheet.href = url.href;
     }
 
@@ -170,7 +170,7 @@
         solution.className = 'item-solution';
         solution.hidden = true;
         solution.setAttribute('aria-label', 'Resolução de ' + prompt.textContent.trim());
-        solution.innerHTML = paragraphs.map(part => '<p' + (part.paragraphClass ? ' class="' + part.paragraphClass + '"' : '') + '>' + part.html + '</p>').join('');
+        solution.innerHTML = paragraphs.map(part => '<p' + (part.paragraphClass ? ' class="' + part.paragraphClass + '"' : '') + '>' + part.html.replace(/\\.(?=\\s*(?:<\\/[^>]+>\\s*)*$)/, '') + '</p>').join('');
         row.append(solution);
         item.replaceWith(row);
       });
