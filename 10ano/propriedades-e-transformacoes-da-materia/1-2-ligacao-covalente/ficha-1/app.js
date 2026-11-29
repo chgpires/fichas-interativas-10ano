@@ -23,8 +23,18 @@ function grade(el){const ok=isCorrect(el);if(ok===null){result(el,'neutral','Ain
 function line(q){return `<p class="solution-line"><strong>${q} -</strong> ${solutions[q]}</p>`}
 document.querySelectorAll('.group').forEach((group,index)=>{
  const items=[...group.querySelectorAll('.question')];
+ items.forEach((item,itemIndex)=>{
+  const q=groups[index][itemIndex];
+  const content=document.createElement('div');content.className='question-content';
+  const legend=item.querySelector(':scope > legend');
+  [...item.children].forEach(child=>{if(child!==legend)content.append(child)});
+  if(legend)item.append(legend);
+  item.append(content);
+  const solution=document.createElement('div');solution.className='item-solution';solution.hidden=true;solution.innerHTML=line(q);item.append(solution);
+ });
  group.querySelector('.check-group').addEventListener('click',()=>{let answered=0,correct=0;items.forEach(el=>{const r=grade(el);if(r!==null){answered++;if(r)correct++}});if(answered===items.length&&correct===items.length){const b=group.querySelector('.check-group');b.setAttribute('aria-label','Grupo corrigido com sucesso')} });
- const toggle=group.querySelector('.toggle-group'),box=group.querySelector('.group-solutions');box.innerHTML=groups[index].map(line).join('');
- toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Ocultar solução do grupo':'Mostrar solução do grupo';box.hidden=!open});
+ const toggle=group.querySelector('.toggle-group');
+ toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Ocultar solução do grupo':'Mostrar solução do grupo';group.querySelectorAll('.item-solution').forEach(solution=>solution.hidden=!open)});
 });
 const all=document.getElementById('toggle-all'),allBox=document.getElementById('all-solutions-content');allBox.innerHTML=groups.map((g,i)=>`<section class="group"><h2>${document.querySelectorAll('.group h2')[i].textContent}</h2>${g.map(line).join('')}</section>`).join('');all.addEventListener('click',()=>{const open=all.getAttribute('aria-expanded')!=='true';all.setAttribute('aria-expanded',String(open));all.textContent=open?'Ocultar soluções':'Mostrar soluções';allBox.hidden=!open});
+
