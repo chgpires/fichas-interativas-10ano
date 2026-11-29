@@ -25,3 +25,10 @@
 
 .toolbar-copy h2{margin:0 0 6px;font:700 1rem Manrope,sans-serif;color:var(--teal-dark)}.toolbar-copy p{color:#b42318}
 
+
+.part{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;align-items:start}
+.part-content{min-width:0}
+.part:has(.part-solution:not(.hidden)){grid-template-columns:minmax(0,1fr) minmax(280px,.88fr)}
+.part-solution{min-width:0;padding:11px 13px;background:#eff7f5;border-left:3px solid var(--teal);border-radius:0 8px 8px 0;color:#19465a;font-size:.92rem;line-height:1.58}
+.part-solution strong{color:var(--teal-dark)}
+@media(max-width:650px){.part:has(.part-solution:not(.hidden)){grid-template-columns:minmax(0,1fr)}}
