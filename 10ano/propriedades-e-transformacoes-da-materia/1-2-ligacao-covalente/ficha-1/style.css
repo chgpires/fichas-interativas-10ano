@@ -9,4 +9,5 @@
 .item-solution[hidden]{display:none}
 .item-solution .solution-line{margin:0;padding:0;border:0}
 @media(max-width:760px){.question{grid-template-columns:minmax(0,1fr)}.question legend,.question-content,.item-solution{grid-column:1}.item-solution{grid-row:auto}}
+@media(max-width:760px){.question:not(fieldset) .item-solution{grid-row:auto}}
 
