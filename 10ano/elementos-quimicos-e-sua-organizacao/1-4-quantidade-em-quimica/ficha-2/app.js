@@ -73,15 +73,163 @@
     else status.textContent = `${correct} de ${total} respostas corretas.`;
   }
 
+  function inlineExerciseSolutions() {
+    const stylesheet = document.querySelector('link[rel="stylesheet"]');
+    if (stylesheet) {
+      const url = new URL(stylesheet.href);
+      url.searchParams.set('v', '20261129-3');
+      stylesheet.href = url.href;
+    }
+
+    document.querySelectorAll('.grid.two').forEach(grid => { grid.classList.remove('two'); });
+
+    const groupButtons = [];
+    document.querySelectorAll('.exercise').forEach((exercise, exerciseIndex) => {
+      const own = element => element.closest('.exercise') === exercise;
+      const items = [...exercise.querySelectorAll('.answer-item')].filter(own);
+      const details = [...exercise.querySelectorAll('details.solution')].filter(own);
+      const tableWrap = [...exercise.querySelectorAll('.table-wrap')].find(own);
+      const tableHint = tableWrap?.nextElementSibling?.classList.contains('table-hint') ? tableWrap.nextElementSibling : null;
+
+      if (!items.length && tableWrap && details.length) {
+        const row = document.createElement('div');
+        row.className = 'table-solution-row';
+        const tableColumn = document.createElement('div');
+        tableColumn.className = 'table-solution-content';
+        tableWrap.before(row);
+        tableColumn.append(tableWrap);
+        if (tableHint) tableColumn.append(tableHint);
+        row.append(tableColumn, details[0]);
+      }
+
+      if (!items.length || !details.length) return;
+      const itemByNumber = new Map();
+      items.forEach(item => {
+        const prompt = item.querySelector(':scope > span');
+        const number = prompt?.textContent.trim().match(/^(\d+(?:\.\d+)+)\./)?.[1];
+        if (number) itemByNumber.set(number, item);
+      });
+      const solutionsByItem = new Map();
+      const leftoverParagraphs = [];
+
+      function addSolution(number, html, paragraphClass = '') {
+        const item = itemByNumber.get(number);
+        if (!item) return false;
+        const list = solutionsByItem.get(item) || [];
+        list.push({ html, paragraphClass });
+        solutionsByItem.set(item, list);
+        return true;
+      }
+
+      details.forEach(detail => {
+        [...detail.querySelectorAll(':scope > p')].forEach(paragraph => {
+          const html = paragraph.innerHTML.trim();
+          if (!html) return;
+          if (paragraph.classList.contains('discrepancy')) {
+            const number = paragraph.textContent.match(/\b(\d+(?:\.\d+)+)\b/)?.[1];
+            if (!addSolution(number, html, 'discrepancy')) leftoverParagraphs.push(paragraph.outerHTML);
+            return;
+          }
+
+          const matches = [...html.matchAll(/(?:^|;\s*)(\d+(?:\.\d+)+)\.\s*/g)];
+          if (matches.length) {
+            matches.forEach((match, index) => {
+              const end = matches[index + 1]?.index ?? html.length;
+              const segment = html.slice(match.index, end).trim();
+              if (!addSolution(match[1], segment)) leftoverParagraphs.push('<p>' + segment + '</p>');
+            });
+          } else if (items.length === 1) {
+            const item = items[0];
+            const number = [...itemByNumber.entries()].find(([, value]) => value === item)?.[0];
+            if (!addSolution(number, html, paragraph.className)) leftoverParagraphs.push(paragraph.outerHTML);
+          } else {
+            leftoverParagraphs.push(paragraph.outerHTML);
+          }
+        });
+      });
+
+      solutionsByItem.forEach((paragraphs, item) => {
+        const prompt = item.querySelector(':scope > span');
+        const input = item.querySelector('input');
+        const feedback = item.querySelector('.feedback');
+        if (!prompt || !input) return;
+
+        const row = document.createElement('div');
+        row.className = 'answer-row';
+        prompt.classList.add('item-prompt');
+        row.append(prompt);
+
+        const response = document.createElement('div');
+        response.className = 'answer-item answer-response';
+        response.append(input);
+        if (feedback) response.append(feedback);
+        row.append(response);
+
+        const solution = document.createElement('aside');
+        solution.className = 'item-solution';
+        solution.hidden = true;
+        solution.setAttribute('aria-label', 'Resolução de ' + prompt.textContent.trim());
+        solution.innerHTML = paragraphs.map(part => '<p' + (part.paragraphClass ? ' class="' + part.paragraphClass + '"' : '') + '>' + part.html + '</p>').join('');
+        row.append(solution);
+        item.replaceWith(row);
+      });
+
+      const replacements = details.filter(detail => solutionsByItem.size > 0);
+      if (replacements.length) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'group-solution-toggle secondary';
+        button.textContent = 'Mostrar solução do grupo';
+        button.setAttribute('aria-expanded', 'false');
+        const remaining = document.createElement('div');
+        remaining.className = 'group-solution-panel';
+        remaining.hidden = true;
+        remaining.innerHTML = leftoverParagraphs.join('');
+        const controlled = [...exercise.querySelectorAll('.item-solution')].filter(own);
+        const targets = [...controlled, ...(remaining.childElementCount ? [remaining] : [])];
+        button.setAttribute('aria-controls', targets.map((target, index) => {
+          target.id = 'exercise-' + exerciseIndex + '-solution-' + index;
+          return target.id;
+        }).join(' '));
+        button.addEventListener('click', () => {
+          const show = button.getAttribute('aria-expanded') !== 'true';
+          targets.forEach(target => { target.hidden = !show; });
+          button.setAttribute('aria-expanded', String(show));
+          button.textContent = show ? 'Ocultar solução do grupo' : 'Mostrar solução do grupo';
+        });
+        replacements[0].replaceWith(button);
+        replacements.slice(1).forEach(detail => detail.remove());
+        if (remaining.childElementCount) button.after(remaining);
+        groupButtons.push(button);
+      }
+    });
+
+    return groupButtons;
+  }
+
+  const groupSolutionButtons = inlineExerciseSolutions();
+
   document.getElementById('check-all').addEventListener('click', checkAll);
   inputs.forEach(input => input.addEventListener('change', () => check(input)));
-  document.getElementById('show-solutions').addEventListener('click', () => {
-    document.querySelectorAll('details.solution').forEach(detail => { detail.open = true; });
+  let allSolutionsVisible = false;
+  document.getElementById('show-solutions').addEventListener('click', event => {
+    allSolutionsVisible = !allSolutionsVisible;
+    document.querySelectorAll('.item-solution, .group-solution-panel').forEach(solution => { solution.hidden = !allSolutionsVisible; });
+    document.querySelectorAll('details.solution').forEach(detail => { detail.open = allSolutionsVisible; });
+    groupSolutionButtons.forEach(button => {
+      button.setAttribute('aria-expanded', String(allSolutionsVisible));
+      button.textContent = allSolutionsVisible ? 'Ocultar solução do grupo' : 'Mostrar solução do grupo';
+    });
+    event.currentTarget.textContent = allSolutionsVisible ? 'Ocultar soluções' : 'Mostrar soluções';
   });
   document.getElementById('reset-all').addEventListener('click', () => {
     inputs.forEach(input => { input.value = ''; input.removeAttribute('aria-invalid'); });
     document.querySelectorAll('.feedback').forEach(feedback => { feedback.textContent = ''; feedback.className = 'feedback'; });
     document.querySelectorAll('details.solution').forEach(detail => { detail.open = false; });
+    document.querySelectorAll('.item-solution, .group-solution-panel').forEach(solution => { solution.hidden = true; });
+    groupSolutionButtons.forEach(button => { button.setAttribute('aria-expanded', 'false'); button.textContent = 'Mostrar solução do grupo'; });
+    allSolutionsVisible = false;
+    document.getElementById('show-solutions').textContent = 'Mostrar soluções';
     status.textContent = 'Ainda não respondeste.';
   });
   document.getElementById('worksheet').addEventListener('submit', event => event.preventDefault());
