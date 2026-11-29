@@ -11,6 +11,6 @@
 @media(max-width:760px){.question{grid-template-columns:minmax(0,1fr)}.question legend,.question-content,.item-solution{grid-column:1}.item-solution{grid-row:auto}}
 @media(max-width:760px){.question:not(fieldset) .item-solution{grid-row:auto}}
 /* Alinha a resolução com o enunciado em ecrãs largos; empilha em telemóveis. */
-@media(min-width:761px){.question{display:flex;flex-wrap:wrap;column-gap:20px;align-items:flex-start}.question legend{flex:0 0 100%}.question-content{flex:1 1 55%;min-width:0}.item-solution{flex:1 1 30%;min-width:250px;grid-column:auto;grid-row:auto}}
-@media(max-width:760px){.question{display:flex;flex-direction:column;gap:0}.question legend,.question-content,.item-solution{flex:0 0 auto;width:100%;min-width:0}.item-solution{margin-top:10px}}
+@media(min-width:761px){fieldset.question{display:flex;flex-wrap:wrap;column-gap:20px;align-items:flex-start}fieldset.question legend{flex:0 0 100%}fieldset.question .question-content{flex:1 1 55%;min-width:0}fieldset.question .item-solution{flex:1 1 30%;min-width:250px;grid-column:auto;grid-row:auto}}
+@media(max-width:760px){fieldset.question{display:flex;flex-direction:column;gap:0}fieldset.question legend,fieldset.question .question-content,fieldset.question .item-solution{flex:0 0 auto;width:100%;min-width:0}fieldset.question .item-solution{margin-top:10px}}
 
